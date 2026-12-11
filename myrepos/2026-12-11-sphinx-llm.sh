@@ -44,12 +44,18 @@ new_text = re.sub(
 if new_text == text:
     sys.exit("Unrecognized extensions list in docs/conf.py, not migrating.")
 
-# The Markdown builder cannot convert some nodes, such as substitution
-# definitions and abbreviations, and warns. It still preserves their source
-# text, so silence the warnings to keep fail_on_warning for the HTML build.
+# sphinx-markdown-builder 0.6.11 cannot convert generic admonitions (with a
+# custom title) or abbreviations (like the keyword-only '*' in signatures),
+# and warns. sphinx-llm preserves their source text, so silence those
+# warnings to keep fail_on_warning working. Fixed on sphinx-markdown-builder's
+# main branch (#64, #93), so drop this once that's released.
 options = (
     "llms_txt_full_build = True\n"
-    "llms_txt_suppress_unknown_node_warnings = True\n"
+    "llms_txt_suppress_unknown_node_warnings = [\n"
+    '    # Remove after the sphinx-markdown-builder release following 0.6.11.\n'
+    '    "abbreviation",\n'
+    '    "admonition",\n'
+    "]\n"
 )
 # By default the description is the project's whole readme, badges and all.
 # Use the one-line summary instead.
