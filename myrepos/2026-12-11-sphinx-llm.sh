@@ -73,20 +73,20 @@ if "pyproject_toml_data = " in text:
         + options
     )
 
-new_text = re.sub(
-    r"(?m)^# -- Options for HTML output -+\n",
-    lambda match: (
-        "# -- Options for sphinx-llm -------------------------------------------\n"
-        "\n"
-        + options
-        + "\n"
-        + match[0]
-    ),
-    new_text,
-    count=1,
+# Add at the end of the file, with two blank lines after a top-level function
+# or class, as Black and Ruff format require, else one like other sections.
+new_text = new_text.rstrip("\n") + "\n"
+last_top_level = re.findall(r"(?m)^\S.*$", new_text)[-1]
+if re.match(r"(async def|def|class) ", last_top_level):
+    separator = "\n\n"
+else:
+    separator = "\n"
+new_text += (
+    separator
+    + "# -- Options for sphinx-llm -------------------------------------------\n"
+    + "\n"
+    + options
 )
-if "llms_txt_full_build" not in new_text:
-    new_text = new_text.rstrip("\n") + "\n\n" + options
 
 conf_py.write_text(new_text)
 PYTHON
