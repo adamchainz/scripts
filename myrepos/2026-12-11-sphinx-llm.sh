@@ -35,14 +35,22 @@ from pathlib import Path
 conf_py = Path("docs/conf.py")
 text = conf_py.read_text()
 
-new_text = re.sub(
-    r'(?ms)^(extensions = \[\n.*?)^\]\n',
-    lambda match: match[1] + '    "sphinx_llm.txt",\n]\n',
-    text,
-    count=1,
-)
-if new_text == text:
+match = re.search(r"(?ms)^extensions = \[\n(.*?)^\]\n", text)
+if match is None:
     sys.exit("Unrecognized extensions list in docs/conf.py, not migrating.")
+
+# Insert in sorted order, before the first entry that sorts after it
+extension = "sphinx_llm.txt"
+lines = match[1].splitlines(keepends=True)
+index = len(lines)
+for i, line in enumerate(lines):
+    entry = re.fullmatch(r' +"([^"]+)",\n', line)
+    if entry and entry[1] > extension:
+        index = i
+        break
+lines.insert(index, f'    "{extension}",\n')
+
+new_text = text[: match.start(1)] + "".join(lines) + text[match.end(1) :]
 
 # sphinx-markdown-builder 0.6.11 cannot convert generic admonitions (with a
 # custom title) or abbreviations (like the keyword-only '*' in signatures),
