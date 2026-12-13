@@ -6,6 +6,7 @@
 CLI tool to manage GitHub branch protection required status checks.
 
 Usage:
+    gh-branch-protection-checks.py add <branch> <check-name>
     gh-branch-protection-checks.py remove <branch> <check-name>
 """
 
@@ -96,6 +97,27 @@ def update_required_checks(rule_id, updated_checks):
     gh_api(mutation, {"ruleId": rule_id, "checks": updated_checks})
 
 
+def add_check(branch_name, check_name):
+    rule = get_branch_rule(branch_name)
+
+    if rule is None:
+        print(f"No branch protection rule found for '{branch_name}'", file=sys.stderr)
+        sys.exit(0)
+
+    rule_id = rule["id"]
+    required_checks = rule["requiredStatusCheckContexts"]
+
+    if check_name in required_checks:
+        print(f"{check_name} already in the required status checks", file=sys.stderr)
+        sys.exit(0)
+
+    updated_checks = [*required_checks, check_name]
+
+    update_required_checks(rule_id, updated_checks)
+
+    print(f"Successfully added {check_name} to required status checks.")
+
+
 def remove_check(branch_name, check_name):
     rule = get_branch_rule(branch_name)
 
@@ -123,6 +145,10 @@ def main():
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
+    add_parser = subparsers.add_parser("add", help="Add a required status check")
+    add_parser.add_argument("branch", help="Branch name")
+    add_parser.add_argument("check_name", help="Name of the status check to add")
+
     remove_parser = subparsers.add_parser(
         "remove", help="Remove a required status check"
     )
@@ -131,7 +157,9 @@ def main():
 
     args = parser.parse_args()
 
-    if args.command == "remove":
+    if args.command == "add":
+        add_check(args.branch, args.check_name)
+    elif args.command == "remove":
         remove_check(args.branch, args.check_name)
 
 

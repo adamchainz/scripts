@@ -47,6 +47,11 @@ if [[ -f Cargo.lock ]]; then
   cargo update
 fi
 
+# Upgrade prek hooks, for repos migrated from pre-commit.ci
+if rg -q -F 'j178/prek-action@' .github/workflows 2>/dev/null; then
+  prek update --freeze
+fi
+
 # Upgrade GitHub Actions actions
 # Suspended due hitting rate limits: https://github.com/davidism/gha-update/issues/12
 if [[ -d .github/workflows ]]; then
