@@ -20,3 +20,18 @@ gh api 'repos/{owner}/{repo}' \
     --field has_wiki=false \
     --field squash_merge_commit_message=PR_BODY \
     --field squash_merge_commit_title=PR_TITLE
+
+# shellcheck disable=SC2016
+gh api graphql \
+    --silent \
+    --field repositoryId="$(gh repo view --json id --jq .id)" \
+    --raw-field query='
+        mutation($repositoryId: ID!) {
+            updateRepository(input: {
+                repositoryId: $repositoryId,
+                hasSponsorshipsEnabled: true
+            }) {
+                clientMutationId
+            }
+        }
+    '
