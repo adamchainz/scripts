@@ -177,11 +177,3 @@ fi
 
 sleep 1
 gh pr merge --squash --delete-branch --auto
-
-# Remove repository from pre-commit.ci GitHub App installation
-
-installation_id=$(gh api user/installations --jq '.installations[] | select(.app_slug == "pre-commit-ci") | .id')
-repo_id=$(gh api 'repos/{owner}/{repo}' --jq .id)
-if ! gh api --method DELETE --silent "user/installations/$installation_id/repositories/$repo_id"; then
-    echo "⚠️ Remove this repository from pre-commit.ci manually: https://github.com/settings/installations/$installation_id"
-fi
