@@ -42,7 +42,7 @@ if [ -f rust-toolchain.toml ] \
     echo 'components = ["clippy", "rustfmt"]' >> rust-toolchain.toml
 fi
 
-# Add prek job after tests job, and require it to pass via the coverage job,
+# Add prek job before tests job, and require it to pass via the coverage job,
 # or the release job when there's no coverage job.
 # prek-action bundles checksums for known prek versions, so 'latest-known'
 # pins prek with the action, and gha-update upgrades both together.
@@ -107,25 +107,20 @@ prek_job = f"""\
 spans = job_spans(text)
 if "tests" not in spans:
     sys.exit("No tests job found.")
-job_names = list(spans)
-tests_index = job_names.index("tests")
-if tests_index + 1 < len(job_names):
-    insert_at = spans[job_names[tests_index + 1]][0]
-    text = text[:insert_at] + prek_job + text[insert_at:]
-else:
-    text = text.rstrip("\n") + "\n\n" + prek_job.rstrip("\n") + "\n"
+insert_at = spans["tests"][0]
+text = text[:insert_at] + prek_job + text[insert_at:]
 
 if "coverage" in spans:
-    text = edit_job(text, "coverage", r"^    needs: (?:tests|\[tests\])$", "    needs: [tests, prek]")
+    text = edit_job(text, "coverage", r"^    needs: (?:tests|\[tests\])$", "    needs: [prek, tests]")
     text = edit_job(
         text,
         "coverage",
         r"^    - name: Check all test jobs passed\n      if: needs\.tests\.result != (.success.)$",
-        r"    - name: Check all test and prek jobs passed\n      if: needs.tests.result != \1 || needs.prek.result != \1",
+        r"    - name: Check prek and all test jobs passed\n      if: needs.prek.result != \1 || needs.tests.result != \1",
     )
 elif "release" in spans:
-    text = edit_job(text, "release", r"^    needs: (?:tests|\[tests)", "    needs: [tests, prek")
-    text = text.replace("needs: [tests, prek\n", "needs: [tests, prek]\n")
+    text = edit_job(text, "release", r"^    needs: (?:tests|\[tests)", "    needs: [prek, tests")
+    text = text.replace("needs: [prek, tests\n", "needs: [prek, tests]\n")
 
 with open(path, "w") as f:
     f.write(text)
