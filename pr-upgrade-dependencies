@@ -50,6 +50,7 @@ fi
 # Upgrade prek hooks, for repos migrated from pre-commit.ci
 if rg -q -F 'j178/prek-action@' .github/workflows 2>/dev/null; then
   prek update --freeze
+  prek-upgrade-additional-dependencies.py
 fi
 
 # Upgrade GitHub Actions actions
