@@ -54,13 +54,13 @@ if rg -q -F 'j178/prek-action@' .github/workflows 2>/dev/null; then
 fi
 
 # Upgrade GitHub Actions actions
-# Suspended due hitting rate limits: https://github.com/davidism/gha-update/issues/12
-if [[ -d .github/workflows ]]; then
+if [[ -f .github/workflows/actions.lock ]]; then
+  # Locked repos use version tags in workflows, with commits in the lockfile
+  gh-upgrade-actions.py
+  gh actions-lock --no-interactive
+elif [[ -d .github/workflows ]]; then
+  # Suspended due hitting rate limits: https://github.com/davidism/gha-update/issues/12
   uvx gha-update
-  # gha-update pins hashes, so for locked repos, update the lockfile to match
-  if [[ -f .github/workflows/actions.lock ]]; then
-    gh actions-lock --no-interactive
-  fi
 fi
 
 if git diff --exit-code --no-patch; then
