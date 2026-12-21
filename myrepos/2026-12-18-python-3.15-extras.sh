@@ -2,8 +2,8 @@
 setopt err_exit no_unset pipe_fail
 
 # Move the extra places that pick a single Python version to Python 3.15:
-# prek hooks, the coverage job, Read the Docs builds, the issue template
-# placeholder, and example projects.
+# prek hooks, the coverage job, the issue template placeholder, and example
+# projects. Not Read the Docs, which doesn't support Python 3.15 yet.
 # Run after 2026-08-13-support-python-3.15.sh.
 # Requires prek installed locally, e.g. `uv tool install prek`.
 
@@ -36,11 +36,6 @@ for workflow in .github/workflows/main.yml(N.); do
     # Only the coverage job, whose indented lines continue until the next job
     sd --across "(\n  coverage:\n(?:(?:    .*)?\n)*?\s+python-version: )'$old'" "\${1}'3.15'" $workflow
     changed $workflow && upgraded+=(coverage)
-done
-
-for rtd in .readthedocs.(yml|yaml)(N.); do
-    sd "(python: \")$old\"" '${1}3.15"' $rtd
-    changed $rtd && upgraded+=('Read the Docs')
 done
 
 for template in .github/ISSUE_TEMPLATE/*.(yml|yaml)(N.); do
