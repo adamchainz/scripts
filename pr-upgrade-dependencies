@@ -21,6 +21,23 @@ if [[ -f uv.lock ]]; then
   uv lock --upgrade
 fi
 
+# Upgrade uv_build to its latest minor version, e.g. "uv-build>=0.14,<0.15".
+# uv lock doesn't touch [build-system], and old versions can lag on standards,
+# like uv_build < 0.13 building sdists that PyPI will reject.
+if [[ -f pyproject.toml ]] && rg -q -F 'build-backend = "uv_build"' pyproject.toml; then
+  # Resolve with uv, so its exclude-newer cooldown applies
+  uv_build_version=$(print uv-build | uv pip compile --quiet --no-deps --no-header --no-annotate -)
+  uv_build_version=${uv_build_version#uv-build==}
+  uv_build_minor=${uv_build_version%.*}
+  uv_build_next=${uv_build_minor%.*}.$(( ${uv_build_minor#*.} + 1 ))
+  current_upper=$(rg -o -r '$1' '"uv-build>=[0-9.]+,<([0-9.]+)"' pyproject.toml)
+  # Only raise the bound, in case the cooldown hides a version already allowed
+  autoload -Uz is-at-least
+  if ! is-at-least $uv_build_next $current_upper; then
+    sd '"uv-build>=[0-9.]+,<[0-9.]+"' "\"uv-build>=${uv_build_minor%.0},<$uv_build_next\"" pyproject.toml
+  fi
+fi
+
 # Upgrade pinned Rust version
 if [[ -f rust-toolchain.toml ]]; then
   cache_file=${XDG_CACHE_HOME:-$HOME/.cache}/pr-upgrade-dependencies/rust-stable-version
