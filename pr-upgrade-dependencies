@@ -8,7 +8,7 @@ if ! git diff --exit-code --no-patch; then
   exit 1
 fi
 
-git switch $(if git rev-parse --quiet --verify main >/dev/null; then echo -n main; else; echo -n master; fi)
+git switch main || git switch master
 git pull
 
 if git rev-parse --quiet --verify upgrade_dependencies; then
@@ -24,12 +24,12 @@ fi
 # Upgrade uv_build to its latest minor version, e.g. "uv-build>=0.14,<0.15".
 # uv lock doesn't touch [build-system], and old versions can lag on standards,
 # like uv_build < 0.13 building sdists that PyPI will reject.
-if [[ -f pyproject.toml ]] && rg -q -F 'build-backend = "uv_build"' pyproject.toml; then
+if rg -q -F 'build-backend = "uv_build"' pyproject.toml 2>/dev/null; then
   # Resolve with uv, so its exclude-newer cooldown applies
   uv_build_version=$(print uv-build | uv pip compile --quiet --no-deps --no-header --no-annotate -)
-  uv_build_version=${uv_build_version#uv-build==}
-  uv_build_minor=${uv_build_version%.*}
-  uv_build_next=${uv_build_minor%.*}.$(( ${uv_build_minor#*.} + 1 ))
+  v=(${(s:.:)uv_build_version#uv-build==})
+  uv_build_minor=$v[1].$v[2]
+  uv_build_next=$v[1].$(( v[2] + 1 ))
   current_upper=$(rg -o -r '$1' '"uv-build>=[0-9.]+,<([0-9.]+)"' pyproject.toml)
   # Only raise the bound, in case the cooldown hides a version already allowed
   autoload -Uz is-at-least
@@ -46,16 +46,17 @@ if [[ -f rust-toolchain.toml ]]; then
   (
     zmodload zsh/system
     zsystem flock $cache_file.lock
-    if [[ -z $(find $cache_file -mmin -60 2>/dev/null) ]]; then
+    fresh=($cache_file(Nmm-60))
+    if (( ! $#fresh )); then
       curl -sSf https://raw.githubusercontent.com/rust-lang/rust/stable/src/version -o $cache_file.tmp
       mv $cache_file.tmp $cache_file
     fi
   )
-  latest_rust_version=$(<$cache_file)
-  sd '^channel = "[0-9.]+"' "channel = \"${latest_rust_version%.*}\"" rust-toolchain.toml
+  latest_rust_version=${$(<$cache_file)%.*}
+  sd '^channel = "[0-9.]+"' "channel = \"$latest_rust_version\"" rust-toolchain.toml
   # Match MSRV to the toolchain, only for packages not published to crates.io
   if rg -q '^publish = false' Cargo.toml 2>/dev/null; then
-    sd '^rust-version = "[0-9.]+"' "rust-version = \"${latest_rust_version%.*}\"" Cargo.toml
+    sd '^rust-version = "[0-9.]+"' "rust-version = \"$latest_rust_version\"" Cargo.toml
   fi
 fi
 
