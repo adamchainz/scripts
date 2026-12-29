@@ -1,0 +1,50 @@
+#!/usr/bin/env -S uv run --script --no-project
+# /// script
+# requires-python = ">=3.15"
+# dependencies = []
+# ///
+
+import argparse
+import subprocess
+import time
+from pathlib import Path
+from urllib.parse import urlencode
+
+
+def new_zed_thread(project: Path, prompt: str) -> None:
+    project = project.expanduser().resolve(strict=True)
+    subprocess.run(
+        ["zed", str(project)],
+        check=True,
+        timeout=15,
+    )
+
+    time.sleep(1)
+
+    url = "zed://agent?" + urlencode({"prompt": prompt})
+    subprocess.run(
+        ["zed", url],
+        check=True,
+        timeout=10,
+    )
+
+    subprocess.run(
+        ["osascript", "-e", 'tell application "Zed" to activate'],
+        check=True,
+        timeout=10,
+    )
+
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(
+        description="Open a project in Zed and start an agent thread with a prompt."
+    )
+    parser.add_argument("path", type=Path, help="Path to the project")
+    parser.add_argument("prompt", help="Prompt for the new agent thread")
+    args = parser.parse_args(argv)
+
+    new_zed_thread(args.path, args.prompt)
+
+
+if __name__ == "__main__":
+    main()
