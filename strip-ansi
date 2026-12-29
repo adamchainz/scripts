@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.15"
 # ///
 
 import argparse
@@ -26,7 +26,9 @@ def strip_ansi(text: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Strip ANSI escape codes from text.")
-    parser.add_argument("file", nargs="?", type=argparse.FileType("r"), default=sys.stdin)
+    parser.add_argument(
+        "file", nargs="?", type=argparse.FileType("r"), default=sys.stdin
+    )
     args = parser.parse_args()
 
     sys.stdout.write(strip_ansi(args.file.read()))

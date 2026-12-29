@@ -1,6 +1,6 @@
 #!/usr/bin/env uv run --script --no-project
 # /// script
-# requires-python = ">=3.14"
+# requires-python = ">=3.15"
 # dependencies = [
 #   "packaging",
 #   "pyyaml",
@@ -32,11 +32,11 @@ import re
 import subprocess
 import sys
 import time
+import tomllib
 from datetime import UTC, datetime, timedelta
 from functools import cache
 from pathlib import Path
 
-import tomllib
 import yaml
 from packaging.version import InvalidVersion, Version
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env uv run --script --no-project
 # /// script
-# requires-python = ">=3.14"
+# requires-python = ">=3.15"
 # dependencies = [
 #     "packaging",
 # ]
@@ -11,12 +11,12 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 from functools import partial
 from glob import glob
 from pathlib import Path
 from textwrap import dedent
 
-import tomllib
 from packaging.version import Version
 
 run = partial(subprocess.run, check=True)

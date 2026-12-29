@@ -1,6 +1,6 @@
 #!/usr/bin/env uv run --script --no-project
 # /// script
-# requires-python = ">=3.14"
+# requires-python = ">=3.15"
 # ///
 """
 CLI tool to manage GitHub branch protection required status checks.

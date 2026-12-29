@@ -1,13 +1,12 @@
 #!/usr/bin/env uv run --script --no-project
 # /// script
-# requires-python = ">=3.14"
+# requires-python = ">=3.15"
 # ///
 import argparse
 import subprocess
 import sys
-from pathlib import Path
-
 import tomllib
+from pathlib import Path
 
 
 def get_dependency_tree() -> str:
