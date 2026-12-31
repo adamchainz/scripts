@@ -1,0 +1,10 @@
+#!/bin/zsh
+set -e
+
+config=$(git rev-parse --git-path config)
+
+sed -i '' -E \
+  's#^([[:space:]]*(push)?url[[:space:]]*=[[:space:]]*)(ssh://)?git@github\.com[:/]#\1https://github.com/#I' \
+  "$config"
+
+git --no-pager remote -v
